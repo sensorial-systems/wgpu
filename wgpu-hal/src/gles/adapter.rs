@@ -692,8 +692,13 @@ impl super::Adapter {
             supported((3, 0), (4, 2)),
         );
         let is_mali = renderer.to_lowercase().contains("mali");
+        // Adreno's drivers of Android 8 and 9 read a group's name past its
+        // length, up to a NUL it need not have, and segfault
+        // (`EsxContext::GlPushDebugGroup`).
+        let is_android_adreno =
+            cfg!(target_os = "android") && renderer.to_lowercase().contains("adreno");
         let debug_fns_enabled = match backend_options.debug_fns {
-            wgt::GlDebugFns::Auto => gl.supports_debug() && !is_mali,
+            wgt::GlDebugFns::Auto => gl.supports_debug() && !is_mali && !is_android_adreno,
             wgt::GlDebugFns::ForceEnabled => gl.supports_debug(),
             wgt::GlDebugFns::Disabled => false,
         };

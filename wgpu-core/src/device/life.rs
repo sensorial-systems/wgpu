@@ -151,6 +151,10 @@ impl WaitIdleError {
             &WaitIdleError::WrongSubmissionIndex(a, b) => {
                 Some(wgt::PollError::WrongSubmissionIndex(a, b))
             }
+            // Out of memory here loses the device too (`handle_hal_error`).
+            WaitIdleError::Device(DeviceError::Lost | DeviceError::OutOfMemory) => {
+                Some(wgt::PollError::DeviceLost)
+            }
             _ => None,
         }
     }

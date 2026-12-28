@@ -15,7 +15,7 @@ use core::{
     ptr::NonNull,
 };
 use wgc::resource::{BufferMapping, ParentDevice as _};
-use wgt::error::WebGpuError;
+use wgt::error::{ErrorType, WebGpuError};
 
 use arrayvec::ArrayVec;
 use smallvec::SmallVec;
@@ -3174,6 +3174,11 @@ impl dispatch::SurfaceInterface for CoreSurface {
                     Some(error_sink) => {
                         error_sink.handle_error_nolabel(err, "Surface::get_current_texture_view");
                         (None, crate::SurfaceStatus::Validation, output_detail)
+                    }
+                    // Never configured, as its device was lost by then: the
+                    // device's lost callback has said so.
+                    None if matches!(err.webgpu_error_type(), ErrorType::DeviceLost) => {
+                        (None, crate::SurfaceStatus::Lost, output_detail)
                     }
                     None => handle_error_fatal(err, "Surface::get_current_texture_view"),
                 }

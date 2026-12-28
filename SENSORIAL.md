@@ -122,6 +122,19 @@ changes, kept for reference.
   in was invalid. It is now made, attached and bound with the multisampled
   target, without the sampler state GLES refuses on it. Revving's High,
   whose multisampled depth the smoke reads, drew nothing of the engine.
+- **A lost device is reported, not panicked over**: a phone's driver out of
+  memory loses the device for good, and the next call stopped the app before
+  its lost callback could be acted on. `Device::poll` returns
+  `PollError::DeviceLost`; `Surface::get_current_texture`, never configured
+  for want of a device, `SurfaceStatus::Lost`; `create_buffer_init` the
+  invalid buffer, as `create_buffer` does; and `Queue` is dropped out of
+  memory as it is lost.
+- **A minute for OpenGL ES's context** (`wgpu-hal/src/gles/egl.rs`), not 6
+  seconds: a program is compiled holding it, over 4 s for one shader on a
+  PowerVR GE8320, and a thread that waited longer panicked.
+- **No debug groups on Android's Adreno in OpenGL ES**
+  (`wgpu-hal/src/gles/adapter.rs`): drivers of Android 9 read a group's name
+  past its length and segfault. `GlDebugFns::ForceEnabled` still has them.
 
 ## What trunk changed for its users
 

@@ -5,8 +5,10 @@ use glow::HasContext;
 use hashbrown::HashMap;
 use wgpu_sync::{Lazy, MappedMutexGuard, Mutex, MutexGuard, RwLock};
 
-/// The amount of time to wait while trying to obtain a lock to the adapter context
-const CONTEXT_LOCK_TIMEOUT_SECS: u64 = 6;
+/// The amount of time to wait while trying to obtain a lock to the adapter context.
+/// A program is compiled holding it, on a thread of its own or not: several
+/// seconds on a slow phone (a PowerVR GE8320 takes over 4 s for one shader).
+const CONTEXT_LOCK_TIMEOUT_SECS: u64 = 60;
 
 const EGL_CONTEXT_FLAGS_KHR: i32 = 0x30FC;
 const EGL_CONTEXT_OPENGL_DEBUG_BIT_KHR: i32 = 0x0001;

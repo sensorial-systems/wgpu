@@ -279,11 +279,10 @@ impl Drop for Queue {
         // wait_for_idle covers both fence-tracked submissions and pending presents.
         match unsafe { self.raw.wait_for_idle() } {
             Ok(()) => {}
-            Err(hal::DeviceError::Lost) => {
-                self.device.handle_hal_error(hal::DeviceError::Lost);
-            }
+            // Out of memory as well: the device is of no more use, and is
+            // being let go of.
             Err(e) => {
-                panic!("Unexpected error while waiting for queue idle on drop: {e:?}");
+                self.device.handle_hal_error(e);
             }
         }
 
